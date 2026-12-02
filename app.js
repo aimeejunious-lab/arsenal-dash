@@ -22,7 +22,6 @@ const SIDES = {
       { code: "uefa.champions", name: "Champions League", short: "UCL" },
       { code: "uefa.europa", name: "Europa League", short: "UEL" },
       { code: "eng.fa", name: "FA Cup", short: "FA" },
-      { code: "eng.league_cup", name: "Carabao Cup", short: "EFL" },
       { code: "eng.charity", name: "Community Shield", short: "CS" },
     ],
   },
@@ -522,7 +521,6 @@ const TROPHIES = {
   men: [
     { name: "Community Shield", won: true, svg: T_SHIELD },
     { name: "FA Cup", won: false, svg: T_LIDDED },
-    { name: "Carabao Cup", won: false, svg: T_SLIM },
     { name: "Premier League", won: false, svg: T_CROWN },
     { name: "Champions League", won: false, svg: T_BIGEARS },
   ],
