@@ -91,6 +91,14 @@ function normalizeEvent(ev, comp, teamId) {
   const usScore = parseScore(us.score);
   const oppScore = parseScore(opp.score);
 
+  // Penalty shootout scores — cup/European ties only. ESPN returns
+  // `shootoutScore` on each competitor; it's 0/absent when there was no
+  // shootout, and a shootout can never finish level, so a value > 0 on either
+  // side means the tie genuinely went to penalties. League games never have one.
+  const usPens = Number(us.shootoutScore) || 0;
+  const oppPens = Number(opp.shootoutScore) || 0;
+  const hadShootout = usPens > 0 || oppPens > 0;
+
   let result = null;
   if (completed) {
     if (isWinner(us)) result = "W";
@@ -109,8 +117,8 @@ function normalizeEvent(ev, comp, teamId) {
     completed,
     result,
     statusDetail: type.shortDetail || type.detail || type.description || "",
-    us: { name: us.team.displayName, id: us.team.id, logo: logoFor(us.team), score: usScore },
-    opp: { name: opp.team.displayName, id: opp.team.id, logo: logoFor(opp.team), score: oppScore },
+    us: { name: us.team.displayName, id: us.team.id, logo: logoFor(us.team), score: usScore, pens: hadShootout ? usPens : null },
+    opp: { name: opp.team.displayName, id: opp.team.id, logo: logoFor(opp.team), score: oppScore, pens: hadShootout ? oppPens : null },
   };
 }
 
@@ -291,8 +299,10 @@ function matchCard(m) {
   const homeIsUs = m.isHome;
   const showScore = m.completed && home.score != null && away.score != null;
 
-  const scoreCell = (val) =>
-    showScore ? `<span class="score">${val}</span>` : `<span class="score dim"></span>`;
+  const scoreCell = (team) =>
+    showScore
+      ? `<span class="score">${team.score}${team.pens != null ? `<span class="pens">(${team.pens})</span>` : ""}</span>`
+      : `<span class="score dim"></span>`;
 
   const rightMeta = m.completed && m.result
     ? `<span class="result-tag ${m.result}">${m.result}</span>`
@@ -305,12 +315,12 @@ function matchCard(m) {
         <div class="row">
           <img src="${home.logo}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
           <span class="name ${homeIsUs ? "us" : ""}">${home.name}</span>
-          ${scoreCell(home.score)}
+          ${scoreCell(home)}
         </div>
         <div class="row">
           <img src="${away.logo}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
           <span class="name ${!homeIsUs ? "us" : ""}">${away.name}</span>
-          ${scoreCell(away.score)}
+          ${scoreCell(away)}
         </div>
       </div>
       <div class="meta"><span class="comp-badge">${m.short}</span><br>${rightMeta}</div>
@@ -351,7 +361,7 @@ function renderSummary() {
     <div class="stat-card">
       <h3>Last result</h3>
       ${last
-        ? `<div class="stat-big result-line"><span class="result-tag ${last.result}">${last.result}</span><span>${last.us.score}–${last.opp.score}</span></div>
+        ? `<div class="stat-big result-line"><span class="result-tag ${last.result}">${last.result}</span><span>${last.us.score}–${last.opp.score}${last.us.pens != null ? ` <span class="pens">(${last.us.pens}–${last.opp.pens} pens)</span>` : ""}</span></div>
            <div class="stat-sub">${last.isHome ? "vs" : "at"} ${last.opp.name} · ${last.short}</div>`
         : `<div class="stat-big">—</div><div class="stat-sub">No results yet</div>`}
     </div>`);
